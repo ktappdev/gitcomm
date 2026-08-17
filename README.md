@@ -20,7 +20,10 @@ GitComm is also designed to stay CLI-friendly when providers misbehave: model fa
 
 ```bash
 go install github.com/ktappdev/gitcomm@latest
+go install github.com/ktappdev/gitcomm/cmd/gitc@latest
 ```
+
+`gitc` is a second binary that enables `-sa` and `-ap` by default (stage all changes, then auto-commit and push). All flags still override its defaults, e.g. `gitc -sa=false -ap=false` only generates a commit message.
 
 If you installed GitComm this way, you can later update it with:
 
@@ -44,7 +47,7 @@ git clone https://github.com/ktappdev/gitcomm.git
 cd gitcomm
 
 # Build
-go build
+go build ./...        # builds gitcomm and gitc (cmd/gitc)
 
 # Or use the build script for all platforms
 ./build.sh
@@ -96,12 +99,16 @@ gitcomm -auto
 ```
 
 4. Auto-commit and push:
+   ```bash
+   gitcomm -ap
+   ```
 
-```bash
-gitcomm -ap
-```
+5. Or use `gitc` for the same result with defaults enabled (stage all, auto-commit, push):
+   ```bash
+   gitc
+   ```
 
-5. Update a Go-installed GitComm binary (requires `go` on your PATH):
+6. Update a Go-installed GitComm binary (requires `go` on your PATH):
 
 ```bash
 gitcomm update
@@ -122,6 +129,15 @@ gitcomm -sa -auto
 # Stage all changes, generate message, auto-commit, and push
 gitcomm -sa -ap
 
+# Same as above, via the gitc binary (defaults: -sa -ap)
+gitc
+
+# gitc with defaults overridden - generate a commit message only
+gitc -sa=false -ap=false
+
+# Prepend a headline to the generated commit message (gitcomm or gitc)
+gitcomm -m "fix: broken parser"
+gitc -m "feat: add gitc CLI"
 # Customize the primary model to use GPT-4o Mini
 gitcomm -set-model "1:openai/gpt-4o-mini"
 
@@ -356,9 +372,11 @@ If you prefer to stay on free-tier options, keep your first few entries pointed 
 - `-auto`: Automatically commit with the generated message
 - `-ap`: Automatically commit and push to remote
 - `-sa`: Stage all changes before analyzing (equivalent to `git add .`)
+- `-m`: Prepend a headline to the generated commit message (e.g. `-m "fix: broken parser"`; the LLM-generated body follows after a blank line)
 - `-debug`: Enable verbose debug logging to the diagnostics log
 - `-set-model`: Set model at position (`position:provider/model-name`)
 
+The `gitc` binary defaults `-sa` and `-ap` to enabled. Both flags can still be overridden, e.g. `gitc -sa=false -ap=false` runs like plain `gitcomm` (generate a commit message only).
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.

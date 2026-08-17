@@ -1,6 +1,7 @@
 gitcomm
 .crush
 .pi/agent-sessions/
+.picode/
 
 # Dolt database files (added by bd init)
 .dolt/

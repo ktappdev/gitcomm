@@ -1,4 +1,4 @@
-package main
+package app
 
 import (
 	"errors"
@@ -76,6 +76,8 @@ func TestHelpTextIncludesUpdateCommand(t *testing.T) {
 		"gitcomm update",
 		"go install github.com/ktappdev/gitcomm@latest",
 		"Only works for Go-installed copies of GitComm and requires `go` on PATH",
+		"-m",
+		"gitc -sa=false -ap=false",
 	} {
 		if !strings.Contains(help, want) {
 			t.Fatalf("help text missing %q\n%s", want, help)
