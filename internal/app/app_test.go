@@ -15,7 +15,7 @@ func TestRunSelfUpdateSuccess(t *testing.T) {
 		if name != "go" {
 			t.Fatalf("unexpected command: %s", name)
 		}
-		if len(args) != 2 || args[0] != "install" || args[1] != updateModule {
+		if len(args) != 3 || args[0] != "install" || args[1] != updateModule || args[2] != updateModuleGitc {
 			t.Fatalf("unexpected args: %v", args)
 		}
 		return exec.Command("sh", "-c", "exit 0")
@@ -81,6 +81,23 @@ func TestHelpTextIncludesUpdateCommand(t *testing.T) {
 	} {
 		if !strings.Contains(help, want) {
 			t.Fatalf("help text missing %q\n%s", want, help)
+		}
+	}
+}
+
+func TestPrependHeading(t *testing.T) {
+	got := prependHeading("fix: broken parser", "Analyze changes and fix the parser.")
+	want := "fix: broken parser\n\nAnalyze changes and fix the parser."
+	if got != want {
+		t.Fatalf("prependHeading() = %q, want %q", got, want)
+	}
+}
+
+func TestPrependHeadingEmpty(t *testing.T) {
+	msg := "Analyze changes and fix the parser."
+	for _, heading := range []string{"", "   ", "\n\t"} {
+		if got := prependHeading(heading, msg); got != msg {
+			t.Fatalf("prependHeading(%q) = %q, want message unchanged", heading, got)
 		}
 	}
 }

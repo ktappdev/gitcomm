@@ -15,7 +15,10 @@ import (
 	"github.com/ktappdev/gitcomm/internal/git"
 )
 
-const updateModule = "github.com/ktappdev/gitcomm@latest"
+const (
+	updateModule     = "github.com/ktappdev/gitcomm@latest"
+	updateModuleGitc = "github.com/ktappdev/gitcomm/cmd/gitc@latest"
+)
 
 var (
 	debug       = false
@@ -139,8 +142,17 @@ func Run(saDefault, apDefault bool) {
 	}
 	logf("analyzer.AnalyzeChanges: result length=%d", len(commitMessage))
 
-	if *headingFlag != "" {
-		commitMessage = *headingFlag + "\n\n" + commitMessage
+	if *autoFlag || *autoPushFlag {
+		if commitMessage == "" {
+			fmt.Println("❌ Error: Could not extract a commit message from the analysis.")
+			printHelp()
+			return
+		}
+	}
+
+	old := commitMessage
+	commitMessage = prependHeading(*headingFlag, commitMessage)
+	if commitMessage != old {
 		logf("prepended -m headline to commit message")
 	}
 
@@ -150,11 +162,6 @@ func Run(saDefault, apDefault bool) {
 	fmt.Println("└" + strings.Repeat("─", 50))
 
 	if *autoFlag || *autoPushFlag {
-		if commitMessage == "" {
-			fmt.Println("❌ Error: Could not extract a commit message from the analysis.")
-			printHelp()
-			return
-		}
 		fmt.Println("\n💾 Auto-committing with the generated message...")
 		logf("git.Commit: committing")
 		err = git.Commit(commitMessage)
@@ -179,11 +186,20 @@ func Run(saDefault, apDefault bool) {
 	}
 }
 
-func runSelfUpdate() error {
-	fmt.Println("⬆️  Updating GitComm via Go...")
-	fmt.Printf("   Running: go install %s\n", updateModule)
+// prependHeading returns message prefixed by heading, or message unchanged when
+// heading is blank (after trimming). Used by the -m flag.
+func prependHeading(heading, message string) string {
+	if heading = strings.TrimSpace(heading); heading != "" {
+		return heading + "\n\n" + message
+	}
+	return message
+}
 
-	cmd := execCommand("go", "install", updateModule)
+func runSelfUpdate() error {
+	fmt.Println("⬆️  Updating GitComm and gitc via Go...")
+	fmt.Printf("   Running: go install %s %s\n", updateModule, updateModuleGitc)
+
+	cmd := execCommand("go", "install", updateModule, updateModuleGitc)
 	output, err := cmd.CombinedOutput()
 	outputText := strings.TrimSpace(string(output))
 	if err != nil {
@@ -361,7 +377,7 @@ func helpText() string {
 		"               Example: 1:openai/gpt-4o-mini\n" +
 		"               Example: 2:meta-llama/llama-3.3-8b-instruct:free\n\n" +
 		"Commands:\n" +
-		"  update      Install the latest GitComm with `go install github.com/ktappdev/gitcomm@latest`\n" +
+		"  update      Install the latest GitComm and gitc with `go install github.com/ktappdev/gitcomm@latest github.com/ktappdev/gitcomm/cmd/gitc@latest`\n" +
 		"              Only works for Go-installed copies of GitComm and requires `go` on PATH\n\n" +
 		"Common examples:\n" +
 		"  gitcomm\n" +

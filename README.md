@@ -31,7 +31,7 @@ If you installed GitComm this way, you can later update it with:
 gitcomm update
 ```
 
-`gitcomm update` runs `go install github.com/ktappdev/gitcomm@latest` for convenience. It only works for copies installed via `go install`, requires `go` to be available on your PATH, and does not update binaries installed via release downloads or other package managers.
+`gitcomm update` runs `go install github.com/ktappdev/gitcomm@latest github.com/ktappdev/gitcomm/cmd/gitc@latest`, so both the `gitcomm` and `gitc` binaries are refreshed together. It only works for copies installed via `go install`, requires `go` to be available on your PATH, and does not update binaries installed via release downloads or other package managers.
 
 ### From Releases
 
